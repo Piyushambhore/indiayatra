@@ -1,0 +1,48 @@
+﻿for(let i=0;i<26;i++)vehicle(false,0,i*circuit/26,1,i%3===0,[white,0x355576,red,0x969da1][i%4])
+function moveCars(dt){
+ for(let v of traffic){
+  v.pos=(v.pos+dt*10)%circuit
+  const [a,b,heading]=along(v.pos,v.auto?-3:3)
+  v.car.position.set(a,0,b);v.car.rotation.y=heading
+ }
+}
+moveCars(0)
+let intro=0
+const duration=13
+function skip(){
+ intro=duration;pose(1);document.body.classList.remove('opening');keys.clear()
+}
+$('skip').onclick=skip
+$('replay').onclick=()=>{
+ resume();reset();lastSafe={x,z,yaw};intro=0;started=false
+ document.body.classList.add('opening')
+}
+function fly(){
+ const t=intro
+ let h=30000*Math.exp(-8.67*Math.pow(clamp(t/8),1.42))
+ let alpha=.7*(1-clamp(t/8))-.4
+ let destination=V(x,1,z)
+ let anchor=V(0,0,0).lerp(destination,ease((t-4.8)/3.2))
+ let pos=V(-h*.4,h,h*alpha).add(anchor)
+ let orbit=ease((t-7.2)/4.55)*2.24
+ let close=V(x+3.25*cos(orbit),1.38+.24*cos(orbit),z-3.25*sin(orbit))
+ pos.lerp(close,ease((t-6.4)/1.85))
+ let end=ease((t-10.8)/2.2)
+ pos.lerp(V(x-4.65*sin(yaw),2.38,z+4.65*cos(yaw)),end)
+ camera.position.copy(pos)
+ anchor.lerp(V(x+4*sin(yaw),1.27,z-4*cos(yaw)),end)
+ camera.lookAt(anchor)
+ pose(clamp((t-8.2)/3.3))
+ $('chapter').textContent=t<4?'DELHI':t<8?'INDIA GATE':'BULLET 350'
+ $('caption').textContent=t<4?'INDIA   /   28.613° N   77.229° E':t<8?'KARTAVYA PATH   /   NEW DELHI':'CLASSIC BLACK   /   350 CC'
+ $('cinema').style.opacity=Math.min(ease(t/.7),1-ease((t-11)/1))
+}
+function projection(){
+ const altitude=Math.max(0,camera.position.y)
+ camera.near=Math.max(.06,altitude*.009)
+ camera.far=Math.max(2200,altitude*4)
+ sky.scale.setScalar(camera.far/520)
+ sky.position.copy(camera.position)
+ scene.fog.density=.0031/(1+altitude*.047)
+ camera.updateProjectionMatrix()
+}

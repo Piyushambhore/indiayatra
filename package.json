@@ -1,0 +1,39 @@
+{
+  "name": "delhi-ride",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run && node test.cjs",
+    "test:unit": "vitest run",
+    "test:legacy": "node test.cjs",
+    "build:map": "node import.cjs",
+    "build:textures": "node pack.mjs",
+    "assemble": "node assemble.cjs"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "@recast-navigation/core": "^0.44.0",
+    "@recast-navigation/generators": "^0.44.0",
+    "@recast-navigation/three": "^0.44.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "jpeg-js": "^0.4.4",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

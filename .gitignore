@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.phase1-work/
+.offscreen/
+.render-test/
+.agents/
+.claude/
+skills-lock.json
+*.log

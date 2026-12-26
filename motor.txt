@@ -1,0 +1,121 @@
+﻿for(let s of [-1,1]){
+ for(let i=0;i<14;i++)box(0xb57a52,9*s,4+i*.92,0,7.09,.035,10.12)
+ for(let i=0;i<5;i++)box(0xd69861,9*s,10+i*.28,0,3.2,.04,10.22)
+}
+cyl(stone,0,26.6,0,6,.45,6);cyl(trim,0,26.94,0,7,.27,7)
+finish(gate)
+for(let i=0;i<4;i++){
+ let a=pi/4+i*pi/2,X=161+cos(a)*6,Z=9+sin(a)*6
+ cyl(stone,X,8,Z,1.6,16,1.6);cyl(trim,X,1,Z,2.4,2,2.4);cyl(trim,X,15,Z,2.6,2,2.6)
+}
+box(stone,161,16,9,13,1.6,13);box(trim,161,17,9,14,.55,14)
+cyl(stone,161,18,9,11,2,11);orb(stone,161,19,9,11,10,11);cyl(trim,161,24,9,.65,3,.65)
+for(let i=0;i<3;i++)cyl(0xb06145,346,.3+i*.45,19,105-i*24,.55,105-i*24)
+part(cone,stone,346,9,19,4,18,4)
+finish()
+const bike=new T.Group(),rider=new T.Group(),machine=new T.Group(),torso=new T.Group()
+scene.add(bike);bike.add(rider);rider.add(machine,torso)
+const metal=0xb1babd,paint=0x172e27,brass=0xe9b762,leather=0x49291b
+function tyre(x,y,z,r){
+ cyl(0x10141a,x,y,z,r,.23,r,0,0,pi/2)
+ cyl(metal,x,y,z,r*.68,.24,r*.68,0,0,pi/2)
+ cyl(dark,x,y,z,r*.52,.25,r*.52,0,0,pi/2)
+}
+const smooth=new T.SphereGeometry(.5,24,16)
+const oval=(...args)=>part(smooth,...args)
+function rod(c,a,b,r){
+ const dir=new T.Vector3().subVectors(b,a)
+ const mid=a.clone().lerp(b,.5)
+ let e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),dir.clone().normalize()))
+ cyl(c,mid.x,mid.y,mid.z,r,dir.length(),r,e.x,e.y,e.z)
+}
+const V=(...p)=>new T.Vector3(...p)
+const wheels=[]
+for(let s of [-1,1]){
+ let hub=new T.Group();hub.position.set(0,.342,.695*s);machine.add(hub);wheels.push(hub)
+ for(let [r,d,c] of [[.279,.063,0x111315],[.225,.016,metal],[.147,.012,metal]]){
+  let m=new T.Mesh(new T.TorusGeometry(r,d,12,56),new T.MeshPhongMaterial({color:c}))
+  m.rotation.y=pi/2;hub.add(m)
+ }
+ for(let i=0;i<32;i++){
+  let a=i*pi/16
+  rod(metal,V(i%2?.04:-.04,.065*cos(a+.32),.065*sin(a+.32)),V(0,.225*cos(a),.225*sin(a)),.006)
+ }
+ cyl(metal,0,0,0,.145,.18,.145,0,0,pi/2)
+ finish(hub)
+ for(let i=-15;i<=15;i++){
+  let a=i*.075
+  box(paint,0,.342+.367*cos(a),s*.695+.367*sin(a),.163,.024,.032,a)
+ }
+ rod(metal,V(.105*s,.34,-.695),V(.105*s,.99,-.45),.052)
+ rod(dark,V(.14*s,.34,.695),V(.14*s,.69,.45),.053)
+ rod(paint,V(.115*s,.34,.695),V(.115*s,.32,.04),.064)
+ for(let i=0;i<9;i++)cyl(metal,.14*s,.4+i*.028,.652-i*.019,.076,.012,.076,-.61)
+ cyl(metal,.124*s,.375,0,.253,.1,.253,0,0,pi/2)
+ cyl(dark,.19*s,.3,-.12,.046,.18,.046,0,0,pi/2)
+ oval(paint,.14*s,.56,.26,.124,.248,.338)
+ oval(brass,.183*s,.765,-.215,.021,.137,.242)
+ oval(0x821e16,.191*s,.765,-.215,.018,.101,.18)
+ rod(metal,V(0,1,-.47),V(.387*s,1.07,-.355),.028)
+ cyl(dark,.338*s,1.07,-.355,.046,.142,.046,0,0,pi/2)
+ rod(metal,V(.29*s,1.07,-.355),V(.375*s,1.28,-.415),.014)
+ cyl(metal,.375*s,1.28,-.414,.118,.04,.118,pi/2)
+ cyl(glass,.375*s,1.28,-.39,.105,.01,.105,pi/2)
+ for(let z of [-.575,.932])oval(0xff841b,.157*s,z<0?.88:.657,z,.075,.075,.079)
+}
+for(let i=0;i<9;i++)box(i%2?dark:metal,0,.434+i*.024,-.156,.279,.021,.225)
+oval(paint,0,.769,-.208,.405,.343,.572,-.17)
+oval(leather,0,.77,.389,.36,.15,.8)
+for(let i=0;i<12;i++)oval(0x543428,0,.797,.114+i*.048,.316,.092,.077)
+cyl(metal,0,.95,-.575,.234,.158,.234,pi/2)
+cyl(0xfff1c4,0,.95,-.66,.208,.022,.208,pi/2)
+cyl(metal,.196,.26,.515,.119,.96,.119,pi/2)
+cyl(dark,.196,.26,1,.092,.02,.092,pi/2)
+rod(metal,V(.13,.51,-.28),V(.196,.26,.035),.064)
+box(0x971713,0,.679,.947,.15,.081,.055)
+box(white,0,.565,.982,.185,.094,.015)
+finish(machine)
+machine.traverse(m=>{if(m.isInstancedMesh)m.material=new T.MeshPhongMaterial({shininess:62,specular:0x515151})})
+const jacket=0x4b3024,denim=0x253346
+oval(denim,0,.018,0,.348,.21,.287)
+oval(jacket,0,.316,-.052,.438,.632,.282,-.16)
+oval(jacket,0,.508,-.084,.503,.23,.276)
+oval(dark,0,.58,-.11,.251,.15,.216)
+oval(0x18191b,0,.747,-.12,.344,.361,.361)
+oval(0x333c40,0,.74,-.19,.34,.18,.27)
+oval(brass,0,.761,-.116,.047,.346,.373)
+finish(torso)
+const limbs=[]
+function limb(c,r){
+ const m=new T.Mesh(new T.CylinderGeometry(r*.88,r,1,12),new T.MeshLambertMaterial({color:c}))
+ rider.add(m);limbs.push(m)
+}
+for(let s of [-1,1]){
+ limb(denim,.091);limb(denim,.069);limb(0x241b19,.065)
+ limb(jacket,.073);limb(jacket,.064);limb(dark,.05)
+}
+const clamp=t=>Math.min(1,Math.max(0,t))
+function ease(t){t=clamp(t);return t*t*(3-2*t)}
+function pose(t){
+ const k=ease((t-.18)/.72),lift=sin(pi*k)
+ torso.position.set(-.415*(1-k),.935+.093*lift-.078*ease((t-.76)/.24),.195)
+ let i=0
+ function link(a,b){
+  let m=limbs[i++],d=b.clone().sub(a)
+  m.position.copy(a).lerp(b,.5);m.scale.y=d.length()+.045
+  m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())
+ }
+ for(let s of [-1,1]){
+  let hip=torso.position.clone().add(V(.097*s,0,0))
+  let swing=s>0?lift:0
+  let foot=V(-.411+.133*s,.078,.14).lerp(V(.212*s,.313,-.095),s>0?k:ease((t-.78)/.22))
+  foot.z+=swing*.88;foot.y+=swing*.84
+  let knee=hip.clone().lerp(foot,.5)
+  knee.z-=.055+.21*k-.25*swing;knee.x+=s*(.074*k+.21*swing);knee.y+=.13*k+.25*swing
+  link(hip,knee);link(knee,foot);link(foot,foot.clone().add(V(0,0,-.171)))
+  let shoulder=torso.position.clone().add(V(.19*s,.506,-.081))
+  let hand=shoulder.clone().add(V(.055*s,-.47,-.053)).lerp(V(.34*s,1.08,-.355),ease((t-(s>0?.34:0))/.46))
+  let elbow=shoulder.clone().lerp(hand,.5).add(V(s*.09,-.079,.094))
+  link(shoulder,elbow);link(elbow,hand);link(hand,hand.clone().add(V(0,-.033,-.062)))
+ }
+}

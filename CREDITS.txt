@@ -1,0 +1,19 @@
+﻿Map geometry in delhi.js © OpenStreetMap contributors
+https://www.openstreetmap.org/copyright
+The projected and simplified geometry in delhi.js is available under ODbL 1.0.
+https://opendatacommons.org/licenses/odbl/1-0/
+The city overview and local extract are centered on India Gate in New Delhi.
+
+CC0 textures and lighting from Poly Haven, compressed for offline rendering
+https://polyhaven.com/a/concrete_pavement
+https://polyhaven.com/a/asphalt_track
+https://polyhaven.com/a/aerial_grass_rock
+https://polyhaven.com/a/sandstone_blocks_05
+https://polyhaven.com/a/bark_willow
+https://polyhaven.com/a/brown_leather
+https://polyhaven.com/a/denim_fabric
+https://polyhaven.com/a/grasslands_sunset
+
+Three.js r160 is distributed under the MIT license. See THREE-LICENSE.txt.
+Delhi Ride is an independent prototype. The stylized motorcycle is an original
+model and is not an official manufacturer asset.

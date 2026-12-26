@@ -1,0 +1,152 @@
+﻿const stops=[['India Gate',0,0],['Bose Canopy',161,9],['Tilak Marg',307,-290],['Akbar Road',-185,139],['Kartavya Path',-463,-26]]
+const ring=ringIds.flatMap(id=>district.find(r=>r[4]===id)[1].slice(0,-1))
+ring.push(ring[0])
+const roads=district.filter(r=>r[0]==='road').sort((a,b)=>a[2]-b[2])
+const grid=new Map(),route=[]
+let circuit=0
+function segments(p,fn){
+ for(let i=1;i<p.length;i++){
+  let [a,b]=p[i-1],[c,d]=p[i],l=hypot(c-a,d-b)
+  if(l>.01)fn(a,b,(c-a)/l,(d-b)/l,l)
+ }
+}
+segments(ring,(a,b,u,v,l)=>{route.push({a,b,u,v,l,start:circuit});circuit+=l})
+function along(s,offset=0){
+ s=(s+circuit)%circuit
+ let r=route.find(r=>s<r.start+r.l)||route[0],f=s-r.start
+ return [r.a+r.u*f-r.v*offset,r.b+r.v*f+r.u*offset,Math.atan2(-r.u,-r.v)]
+}
+for(let [,p,w,name] of roads)segments(p,(a,b,u,v,l)=>{
+ let r={a,b,u,v,l,w,name}
+ for(let i=0;i<=Math.ceil(l/20);i++){
+  let k=Math.min(l,i*20),X=Math.floor((a+u*k)/32),Z=Math.floor((b+v*k)/32)
+  for(let m=X-1;m<=X+1;m++)for(let n=Z-1;n<=Z+1;n++){
+   let key=m*10000+n
+   if(!grid.has(key))grid.set(key,new Set())
+   grid.get(key).add(r)
+  }
+ }
+})
+function street(X,Z,minWidth=4){
+ let dist=Infinity,name=''
+ for(let r of grid.get(Math.floor(X/32)*10000+Math.floor(Z/32))||[]){
+  if(r.w<minWidth)continue
+  let dx=X-r.a,dz=Z-r.b,k=Math.max(0,Math.min(r.l,dx*r.u+dz*r.v))
+  let d=hypot(dx-k*r.u,dz-k*r.v)-r.w/2
+  if(d<dist){dist=d;name=r.name}
+ }
+ return {dist,name}
+}
+function allowed(X,Z){
+ if(Math.max(abs(X),abs(Z))>825)return false
+ let side=abs(Z-.055*X)
+ if(abs(X)<10&&side>6.3&&side<15||hypot(X-161,Z-9)<8)return false
+ return (X/48)**2+(Z/26)**2<1||street(X,Z).dist<.55
+}
+function canvas2d(n){
+ let c=document.createElement('canvas');c.width=c.height=n;return c.getContext('2d')
+}
+function trace(c,p){
+ c.beginPath();c.moveTo(...p[0])
+ for(let i=1;i<p.length;i++)c.lineTo(...p[i])
+}
+function surface(ctx,size,y){
+ const map=new T.CanvasTexture(ctx.canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+ let plane=new T.Mesh(new T.PlaneGeometry(size,size),new T.MeshLambertMaterial({map}))
+ plane.rotation.x=-pi/2;plane.position.y=y;plane.receiveShadow=true;scene.add(plane)
+ return plane
+}
+const aerial=canvas2d(3072)
+aerial.translate(1536,1536);aerial.scale(.048,.048)
+aerial.fillStyle='#918969';aerial.fillRect(-32000,-32000,64000,64000)
+for(let i=0;i<92000;i++){
+ let a=rand()*55000-27500,b=rand()*53000-26500
+ let urban=hypot(a,b)<18000||hypot(a+14500,b-14000)<7800
+ aerial.fillStyle=(urban?['#aaa592','#88847a','#cab7a0','#807f70','#b19e86','#787e59']:['#a2906b','#727b4b','#827954','#b6a482'])[Math.floor(rand()*(urban?6:4))]
+ aerial.fillRect(a,b,80+rand()*320,80+rand()*370)
+}
+for(let kind of [4,2,1,3,0])for(let [k,p] of city)if(k===kind){
+ trace(aerial,p)
+ if(k===4||k===2){aerial.fillStyle=k===4?'#556b42':'#547988';aerial.fill()}
+ else{
+  aerial.strokeStyle=k===1?'#496e80':k===3?'#777470':'#ddd0b4'
+  aerial.lineWidth=k===1?225:k===3?120:38;aerial.stroke()
+ }
+}
+const backdrop=surface(aerial,64000,-2)
+const ground=canvas2d(4096)
+ground.translate(2048,2048);ground.scale(2,2)
+ground.fillStyle='#999869';ground.fillRect(-1024,-1024,2048,2048)
+for(let kind of ['park','water'])for(let [k,p] of district)if(k===kind){
+ trace(ground,p);ground.fillStyle=k==='water'?'#539190':'#7c9648';ground.fill()
+}
+for(let i=0;i<130000;i++){
+ ground.fillStyle=i%2?'#fff6b115':'#263a1417';ground.fillRect(rand()*2048-1024,rand()*2048-1024,rand()*4,rand()*3)
+}
+ground.lineCap=ground.lineJoin='round'
+for(let edge of [true,false])for(let [,p,w,n] of roads){
+ trace(ground,p);ground.lineWidth=w+(edge?1.4:0)
+ ground.strokeStyle=edge?'#d5ba95':w===16||n==='Kartavya Path'?'#ba9478':w<4?'#dac6a6':'#505358'
+ ground.stroke()
+}
+ground.fillStyle='#bf997a';ground.beginPath();ground.ellipse(0,0,48,26,.055,0,pi*2);ground.fill()
+ground.setLineDash([4,6]);ground.strokeStyle='#fff6da';ground.lineWidth=.32
+for(let [,p,w,n] of roads)if(w>=7&&w!==16&&n!=='Kartavya Path'){trace(ground,p);ground.stroke()}
+ground.setLineDash([])
+for(let i=0;i<100;i++){
+ let X=-174+i*1.5
+ ground.fillStyle='#55332039';ground.fillRect(X,X*.055-7.9,.14,15.8)
+}
+surface(ground,2048,0)
+const pathAngle=Math.atan(.055)
+function avenue(X,Y,S,w,h,d,c){box(c,X,Y,X*.055+S,w,h,d,0,-pathAngle)}
+for(let s of [-1,1]){
+ for(let i=0;i<59;i++){
+  let X=-166+i*2
+  avenue(X,.085,8.3*s,2.02,.17,.52,i%2?0xe6c49d:0xab6950)
+  if(i%10===0){
+   let z=X*.055+s*9.6
+   cyl(dark,X,2.45,z,.125,4.9,.125);cyl(dark,X,.4,z,.34,.8,.34)
+   cyl(gold,X,4.74,z,.27,.12,.27)
+   orb(white,X,5.12,z,.63,.82,.63);cyl(dark,X,5.53,z,.64,.1,.64)
+   flag(X+2,5.1,z+s*1.8,.63)
+  }
+  if(i%2===0){
+   avenue(X,.4,s*11.4,4.1,.8,1.3,0x45612a)
+   for(let f=0;f<8;f++)orb(f%3?0xea821e:0xffbf29,X+rand()*4-2,.84,X*.055+s*11.4+rand()-.5,.21,.24,.19)
+  }
+ }
+ for(let i=0;i<17;i++)tree(-156+i*7.1,(-156+i*7.1)*.055+s*(17+rand()*3))
+}
+for(let i=0;i<circuit;i+=3){
+ const [a,b,y]=along(i)
+ for(let s of [-1,1]){
+  let [X,Z]=along(i,s*6)
+  box(white,X,.019,Z,.16,.027,1.45,0,y)
+ }
+ if(i%36===0){
+  let [X,Z]=along(i,11)
+  if(street(X,Z).dist>1){cyl(dark,X,3.6,Z,.16,7.2,.16);orb(white,X,7.3,Z,.72,.48,.72)}
+ }
+}
+finish()
+for(let i=0;i<2300;i++){
+ let a=rand()*1960-980,b=rand()*1960-980
+ if(abs(b-.055*a)<25||street(a,b,1).dist<6||hypot(a-346,b-18)<75)continue
+ const pixel=ground.getImageData(Math.floor(2048+a*2),Math.floor(2048+b*2),1,1).data
+ if(pixel[2]<120)tree(a,b)
+ if(i%200===0)finish()
+}
+finish()
+for(let [kind,p,h] of district)if(kind==='building'){
+ let [a,b]=p[0]
+ if(abs(a)>1024||abs(b)>1024||hypot(a-155,b)<350)continue
+ let shape=new T.Shape(p.map(([X,Z])=>new T.Vector2(X,-Z)))
+ let geo=new T.ExtrudeGeometry(shape,{depth:h||5+rand()*10,bevelEnabled:false})
+ geo.rotateX(-pi/2)
+ const mesh=new T.Mesh(geo,new T.MeshLambertMaterial({color:rand()>.5?0xd5bd9e:0xb2977c}))
+ mesh.position.set(0,0,0);world.add(mesh)
+}
+const gate=new T.Group()
+gate.rotation.y=-pi/2-pathAngle
+gate.scale.set(1.05,1.55,1.55);world.add(gate)

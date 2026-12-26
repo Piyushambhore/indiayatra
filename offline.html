@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Delhi Ride • City Explorer</title>
+<link rel="stylesheet" href="styles.css">
+<body class="opening">
+<div id="cinema"><div id="caption"></div><div id="chapter"></div></div>
+<button id="skip">Skip intro　›</button>
+<a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+<div id="brand"><svg viewBox="0 0 42 36"><path fill="#ff631e" d="M0 31 15 5h8L8 31zm12 0L27 5h8L20 31zm12 0 12-21 5 8-8 13z"/></svg>DELHI <em>RIDE</em></div>
+<div id="nav"><b id="arrow">↑</b><span id="target"></span><strong id="distance"></strong></div>
+<div id="buttons">
+<button id="view" title="Change camera (C)" aria-label="Change camera"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
+<button id="sound" title="Toggle engine sound (S key brakes, V toggles sound)" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="m16 9 6 6m0-6-6 6"/></svg></button>
+<button id="mapBtn" title="City map (M)" aria-label="City map"><svg viewBox="0 0 24 24"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15"/></svg></button>
+<button id="pause" title="Pause (Esc)" aria-label="Pause"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></svg></button>
+</div>
+<div id="radar"><canvas id="mini" width="360" height="360"></canvas><div id="area"></div></div>
+<div id="perf" hidden></div>
+<div id="interactPrompt" hidden></div>
+<div id="cardBox" hidden><div id="cardTag"></div><h2 id="cardTitle"></h2><p id="cardBody"></p><div id="cardActions"></div></div>
+<div id="photoHint" hidden>Photo Mode · Drag to orbit · Scroll to zoom · <kbd>P</kbd> or <kbd>Esc</kbd> to exit</div>
+<div id="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Ride　 <kbd>F</kbd> Walk/Interact　 <kbd>H</kbd> Horn　 <kbd>C</kbd> View　 <kbd>P</kbd> Photo</div>
+<div id="dial"><svg viewBox="0 0 180 160"><path id="track" d="M24 135 A80 80 0 1 1 156 135" pathLength="100"/><use href="#track" id="fill"/></svg><span id="gear">N</span><div id="speed">000</div>KM/H<div id="count"></div></div>
+<div id="caution" role="status"></div><div id="notice"></div>
+<div id="touch">
+ <div id="touchLeft"><button data-key="a">‹</button><button data-key="d">›</button></div>
+ <div id="touchMid"><button id="tHorn" title="Horn">📣</button><button id="tWalk" title="Walk / Interact">🚶</button><button id="tCam" title="Camera">📷</button><button id="tMap" title="Map">🗺</button><button id="tReset" title="Reset">↺</button></div>
+ <div id="touchRight"><button data-key=" ">■</button><button data-key="s">↓</button><button data-key="w">↑</button></div>
+</div>
+<dialog id="panel"><h1 id="heading"></h1><input id="mapSearch" type="search" placeholder="Search landmarks or roads…" hidden><canvas width="620" height="620" id="atlas"></canvas><div id="choices"></div><button id="fastTravel" hidden>Fast travel to selected</button><p>WASD/Arrows ride · Space brake · F dismount/interact · H horn · R reset<br>M map · V sound · C camera (4 views) · P photo · F3 stats · T time · Y weather</p><div id="settings"><label>Quality <select id="preset"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="cinematic">Cinematic</option></select></label><label>Time <select id="tod"><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="golden" selected>Golden Hour</option><option value="sunset">Sunset</option><option value="night">Night</option></select></label><label>Weather <select id="weather"><option value="clear" selected>Clear</option><option value="cloudy">Cloudy</option><option value="rain">Rain</option><option value="haze">Delhi Haze</option></select></label><label>Handling <select id="handling"><option value="arcade" selected>Arcade</option><option value="realistic">Realistic</option></select></label><label>Traffic <select id="trafficDensity"><option value="low">Low</option><option value="medium">Medium</option><option value="high" selected>High</option></select></label><label>Pedestrians <select id="pedDensity"><option value="low">Low</option><option value="medium">Medium</option><option value="high" selected>High</option></select></label><label>Engine Vol <input type="range" id="volEngine" min="0" max="1" step="0.05" value="0.8"></label><label>Env Vol <input type="range" id="volEnv" min="0" max="1" step="0.05" value="0.8"></label><label>Dialogue Vol <input type="range" id="volDlg" min="0" max="1" step="0.05" value="0.8"></label><label id="reflectionRow"><input type="checkbox" id="reflections"> Wet reflections</label><label id="postRow"><input type="checkbox" id="postfx" checked> Bloom &amp; grading</label><label id="steadyRow"><input type="checkbox" id="steady"> Steady camera</label><label id="perfRow"><input type="checkbox" id="perfToggle"> Performance HUD</label></div><button id="photoBtn">Photo mode</button><button id="replay">Replay opening</button><button id="resume">Resume ride</button></dialog>
+<script src="three.min.js"></script><script src="delhi.js"></script><script src="materials.js"></script><script src="app.js"></script>
+</body></html>
+
+
